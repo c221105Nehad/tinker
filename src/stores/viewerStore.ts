@@ -1,0 +1,62 @@
+import { create } from 'zustand'
+import type { Guide, PartName } from '../data/types'
+
+type ViewerMode = 'normal' | 'exploded'
+
+type State = {
+  guide: Guide | null
+  currentStep: number
+  mode: ViewerMode
+  hoveredPart: PartName | null
+  selectedPart: PartName | null
+  isLoading: boolean
+
+  setGuide: (g: Guide) => void
+  nextStep: () => void
+  prevStep: () => void
+  goToStep: (i: number) => void
+  setMode: (m: ViewerMode) => void
+  setHoveredPart: (p: PartName | null) => void
+  setSelectedPart: (p: PartName | null) => void
+  setLoading: (b: boolean) => void
+}
+
+export const useViewer = create<State>((set, get) => ({
+  guide: null,
+  currentStep: 0,
+  mode: 'normal',
+  hoveredPart: null,
+  selectedPart: null,
+  isLoading: true,
+
+  setGuide: (guide) =>
+    set({
+      guide,
+      currentStep: 0,
+      mode: 'normal',
+      hoveredPart: null,
+      selectedPart: null,
+    }),
+
+  nextStep: () => {
+    const { guide, currentStep } = get()
+    if (!guide) return
+    set({ currentStep: Math.min(currentStep + 1, guide.steps.length - 1) })
+  },
+
+  prevStep: () => {
+    const { currentStep } = get()
+    set({ currentStep: Math.max(currentStep - 1, 0) })
+  },
+
+  goToStep: (i) => {
+    const { guide } = get()
+    if (!guide) return
+    set({ currentStep: Math.max(0, Math.min(i, guide.steps.length - 1)) })
+  },
+
+  setMode: (mode) => set({ mode }),
+  setHoveredPart: (hoveredPart) => set({ hoveredPart }),
+  setSelectedPart: (selectedPart) => set({ selectedPart }),
+  setLoading: (isLoading) => set({ isLoading }),
+}))
