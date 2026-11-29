@@ -1,13 +1,15 @@
 import { useEffect } from 'react'
 import { useViewer } from './stores/viewerStore'
 import { chairGuide } from './data/guides/chair'
+import { DifficultyBadge } from './components/ui/DifficultyBadge'
+import { StepList } from './components/ui/StepList'
+import { StepControls } from './components/ui/StepControls'
+import { ToolList } from './components/ui/ToolList'
 
 export default function App() {
   const guide = useViewer((s) => s.guide)
   const currentStep = useViewer((s) => s.currentStep)
   const setGuide = useViewer((s) => s.setGuide)
-  const nextStep = useViewer((s) => s.nextStep)
-  const prevStep = useViewer((s) => s.prevStep)
 
   useEffect(() => {
     setGuide(chairGuide)
@@ -17,21 +19,20 @@ export default function App() {
   const step = guide.steps[currentStep]
 
   return (
-    <div className="p-8">
-      <h1 className="text-3xl font-semibold">{guide.title}</h1>
-      <p className="mt-4 text-sm text-ink/60">
-        Step {currentStep + 1} of {guide.steps.length}
-      </p>
-      <h2 className="mt-1 text-xl">{step.title}</h2>
-      <p className="mt-2 max-w-prose">{step.description}</p>
-      <div className="mt-6 flex gap-2">
-        <button onClick={prevStep} className="rounded bg-ink px-3 py-1 text-paper">
-          Prev
-        </button>
-        <button onClick={nextStep} className="rounded bg-accent px-3 py-1 text-paper">
-          Next
-        </button>
-      </div>
+    <div className="mx-auto grid max-w-5xl gap-8 p-8 md:grid-cols-[240px_1fr]">
+      <aside>
+        <StepList />
+      </aside>
+      <main className="space-y-4">
+        <div className="flex items-center gap-3">
+          <DifficultyBadge level={guide.difficulty} />
+          <span className="text-sm text-ink/60">{guide.timeEstimate}</span>
+        </div>
+        <h1 className="text-2xl font-semibold">{step.title}</h1>
+        <p className="text-ink/70">{step.description}</p>
+        <ToolList tools={step.tools} />
+        <StepControls />
+      </main>
     </div>
   )
 }
