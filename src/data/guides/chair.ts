@@ -31,7 +31,7 @@ export const chairGuide: Guide = {
         'leg_back_left',
         'leg_back_right',
       ],
-      fallbackImage: '/images/steps/chair-01.webp',
+      fallbackImage: '/images/steps/chair-01.svg',
     },
     {
       id: 2,
@@ -42,7 +42,7 @@ export const chairGuide: Guide = {
       highlight: ['leg_front_left', 'leg_front_right', 'seat'],
       cameraPosition: [1.5, 1, 2],
       cameraTarget: [0, 0.3, 0],
-      fallbackImage: '/images/steps/chair-02.webp',
+      fallbackImage: '/images/steps/chair-02.svg',
     },
     {
       id: 3,
@@ -53,7 +53,7 @@ export const chairGuide: Guide = {
       highlight: ['leg_back_left', 'leg_back_right', 'seat'],
       cameraPosition: [-1.5, 1, 2],
       cameraTarget: [0, 0.3, 0],
-      fallbackImage: '/images/steps/chair-03.webp',
+      fallbackImage: '/images/steps/chair-03.svg',
     },
     {
       id: 4,
@@ -64,7 +64,7 @@ export const chairGuide: Guide = {
       highlight: ['backrest', 'seat'],
       cameraPosition: [0, 1.2, 2.5],
       cameraTarget: [0, 0.6, 0],
-      fallbackImage: '/images/steps/chair-04.webp',
+      fallbackImage: '/images/steps/chair-04.svg',
     },
     {
       id: 5,
@@ -81,7 +81,7 @@ export const chairGuide: Guide = {
       ],
       cameraPosition: [2, 1.5, 3],
       cameraTarget: [0, 0.5, 0],
-      fallbackImage: '/images/steps/chair-05.webp',
+      fallbackImage: '/images/steps/chair-05.svg',
     },
   ],
 }
