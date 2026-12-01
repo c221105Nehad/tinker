@@ -1,32 +1,52 @@
-# React + TypeScript + Vite
+# Tinker
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Interactive repair and assembly guides, built step by step. Phase 0 is a DOM-only foundation; a 3D viewer (React Three Fiber) is planned for the next phases.
 
-Currently, two official plugins are available:
+**Live:** https://YOUR-URL.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features (Phase 0)
 
-## React Compiler
+- Chair assembly guide with 5 steps
+- Step list, Previous/Next controls, and arrow-key navigation
+- Per-step tool list and "parts involved" list
+- Responsive layout: three columns on desktop, single column with a scrolling step row on mobile
+- Accessibility: skip link, visible focus styles, screen-reader step announcements, reduced-motion support
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech stack
 
-## Expanding the Oxlint configuration
+React, TypeScript, Vite, Tailwind CSS 3, Zustand
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Run locally
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Other commands: `npm run build`, `npm run preview`, `npm run lint`.
+
+## Project structure
+
+```
+src/
+  data/           # types.ts and guide data (guides/chair.ts)
+  stores/         # viewerStore.ts, the shared Zustand store
+  components/
+    ui/           # Button, DifficultyBadge, StepList, StepControls, ToolList
+    sections/     # GuideViewer
+  styles/         # index.css
+scripts/          # make-placeholders.mjs (generates placeholder step images)
+```
+
+## Design notes
+
+The Zustand store holds the current step as an index, and the step is always derived from the guide. The DOM and (later) the 3D scene both read from this one store, so they can't drift out of sync.
+
+## Roadmap
+
+- [x] Phase 0: DOM-only foundation
+- [ ] Phase 1: 3D fundamentals
+- [ ] Phase 2: 3D viewer integration
+- [ ] Phase 3: Part highlighting, per-step camera, exploded view
+- [ ] Phase 4: More guides, search, categories
+- [ ] Phase 5: Performance and launch
