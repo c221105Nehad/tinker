@@ -15,6 +15,21 @@ export function GuideViewer() {
     setGuide(chairGuide)
   }, [setGuide])
 
+  const nextStep = useViewer((s) => s.nextStep)
+  const prevStep = useViewer((s) => s.prevStep)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      const target = e.target as HTMLElement
+      if (target.closest('input, textarea, select, [contenteditable="true"]')) return
+      if (e.key === 'ArrowRight') nextStep()
+      if (e.key === 'ArrowLeft') prevStep()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [nextStep, prevStep])
+
   if (!guide) return null
   const step = guide.steps[currentStep]
 

@@ -13,11 +13,16 @@ export function StepControls() {
   const isLast = currentStep === guide.steps.length - 1
 
   return (
-    <div className="flex items-center gap-2">
-      <Button variant="ghost" onClick={prevStep} disabled={isFirst}>
+    <div className="flex w-full items-center gap-2 sm:w-auto">
+      <Button
+        variant="ghost"
+        className="flex-1 sm:flex-none"
+        onClick={prevStep}
+        disabled={isFirst}
+      >
         Previous
       </Button>
-      <Button onClick={nextStep} disabled={isLast}>
+      <Button className="flex-1 sm:flex-none" onClick={nextStep} disabled={isLast}>
         Next step
       </Button>
     </div>
