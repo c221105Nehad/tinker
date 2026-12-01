@@ -21,15 +21,20 @@ export function GuideViewer() {
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[240px_1fr_280px]">
       {/* Left: step list */}
-      <aside className="lg:sticky lg:top-6 lg:self-start">
-        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink/50">
+      <div className="lg:sticky lg:top-6 lg:self-start">
+        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink/60">
           Steps
         </h2>
         <StepList />
-      </aside>
+      </div>
 
       {/* Center: visual + description */}
-      <main className="space-y-6">
+      <main id="main" tabIndex={-1} className="space-y-6 focus:outline-none">
+        {/* Announces step changes to screen readers, hidden visually */}
+        <p role="status" className="sr-only">
+          Step {currentStep + 1} of {guide.steps.length}: {step.title}
+        </p>
+
         <header className="space-y-2">
           <div className="flex items-center gap-3">
             <DifficultyBadge level={guide.difficulty} />
@@ -44,17 +49,13 @@ export function GuideViewer() {
             src={step.fallbackImage}
             alt={`Step ${currentStep + 1}: ${step.title}`}
             className="h-full w-full object-cover"
-            loading="lazy"
           />
           <span className="absolute bottom-3 left-3 rounded-full bg-ink/80 px-3 py-1 text-xs text-paper">
             Step {currentStep + 1} of {guide.steps.length}
           </span>
         </div>
 
-        <section
-          aria-live="polite"
-          className="space-y-3 rounded-2xl bg-white p-6 shadow-sm"
-        >
+        <section className="space-y-3 rounded-2xl bg-white p-6 shadow-sm">
           <h2 className="text-xl font-semibold">
             {String(currentStep + 1).padStart(2, '0')} — {step.title}
           </h2>
@@ -64,15 +65,18 @@ export function GuideViewer() {
       </main>
 
       {/* Right: tools + parts */}
-      <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
+      <aside
+        aria-label="Tools and parts"
+        className="space-y-6 lg:sticky lg:top-6 lg:self-start"
+      >
         <section className="rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink/50">
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink/60">
             Tools for this step
           </h2>
           <ToolList tools={step.tools} />
         </section>
         <section className="rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink/50">
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink/60">
             Parts involved
           </h2>
           <ul className="flex flex-wrap gap-1.5">
