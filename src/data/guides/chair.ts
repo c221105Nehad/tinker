@@ -6,7 +6,7 @@ export const chairGuide: Guide = {
   category: 'furniture',
   difficulty: 'easy',
   timeEstimate: '20–30 min',
-  modelPath: '/models/chair/chair-draco.glb',
+  modelPath: '/models/chair/chair.glb',
   parts: [
     'seat',
     'backrest',

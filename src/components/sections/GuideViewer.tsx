@@ -1,37 +1,40 @@
-import { useEffect } from 'react'
-import { useViewer } from '../../stores/viewerStore'
-import { chairGuide } from '../../data/guides/chair'
-import { DifficultyBadge } from '../ui/DifficultyBadge'
-import { StepList } from '../ui/StepList'
-import { StepControls } from '../ui/StepControls'
-import { ToolList } from '../ui/ToolList'
+import { useEffect } from "react";
+import { useViewer } from "../../stores/viewerStore";
+import { chairGuide } from "../../data/guides/chair";
+import { DifficultyBadge } from "../ui/DifficultyBadge";
+import { StepList } from "../ui/StepList";
+import { StepControls } from "../ui/StepControls";
+import { ToolList } from "../ui/ToolList";
+import { ModelViewer } from "../three/ModelViewer";
+import { PartsList } from "../ui/PartsList";
 
 export function GuideViewer() {
-  const guide = useViewer((s) => s.guide)
-  const currentStep = useViewer((s) => s.currentStep)
-  const setGuide = useViewer((s) => s.setGuide)
+  const guide = useViewer((s) => s.guide);
+  const currentStep = useViewer((s) => s.currentStep);
+  const setGuide = useViewer((s) => s.setGuide);
 
   useEffect(() => {
-    setGuide(chairGuide)
-  }, [setGuide])
+    setGuide(chairGuide);
+  }, [setGuide]);
 
-  const nextStep = useViewer((s) => s.nextStep)
-  const prevStep = useViewer((s) => s.prevStep)
+  const nextStep = useViewer((s) => s.nextStep);
+  const prevStep = useViewer((s) => s.prevStep);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
-      const target = e.target as HTMLElement
-      if (target.closest('input, textarea, select, [contenteditable="true"]')) return
-      if (e.key === 'ArrowRight') nextStep()
-      if (e.key === 'ArrowLeft') prevStep()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [nextStep, prevStep])
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const target = e.target as HTMLElement;
+      if (target.closest('input, textarea, select, [contenteditable="true"]'))
+        return;
+      if (e.key === "ArrowRight") nextStep();
+      if (e.key === "ArrowLeft") prevStep();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [nextStep, prevStep]);
 
-  if (!guide) return null
-  const step = guide.steps[currentStep]
+  if (!guide) return null;
+  const step = guide.steps[currentStep];
 
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[240px_1fr_280px]">
@@ -59,20 +62,20 @@ export function GuideViewer() {
         </header>
 
         {/* 3D canvas will replace this in Week 3 */}
-        <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-ink/5">
-          <img
-            src={step.fallbackImage}
+        <div className="relative">
+          <ModelViewer
+            modelPath={guide.modelPath}
+            fallbackImage={step.fallbackImage}
             alt={`Step ${currentStep + 1}: ${step.title}`}
-            className="h-full w-full object-cover"
           />
-          <span className="absolute bottom-3 left-3 rounded-full bg-ink/80 px-3 py-1 text-xs text-paper">
+          <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-ink/80 px-3 py-1 text-xs text-paper">
             Step {currentStep + 1} of {guide.steps.length}
           </span>
         </div>
 
         <section className="space-y-3 rounded-2xl bg-white p-6 shadow-sm">
           <h2 className="text-xl font-semibold">
-            {String(currentStep + 1).padStart(2, '0')} — {step.title}
+            {String(currentStep + 1).padStart(2, "0")} — {step.title}
           </h2>
           <p className="text-ink/70">{step.description}</p>
           <StepControls />
@@ -94,18 +97,9 @@ export function GuideViewer() {
           <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink/60">
             Parts involved
           </h2>
-          <ul className="flex flex-wrap gap-1.5">
-            {step.highlight.map((part) => (
-              <li
-                key={part}
-                className="rounded-full bg-ink/5 px-2.5 py-0.5 text-xs text-ink/70"
-              >
-                {part.replace(/_/g, ' ')}
-              </li>
-            ))}
-          </ul>
+          <PartsList parts={step.highlight} />
         </section>
       </aside>
     </div>
-  )
+  );
 }

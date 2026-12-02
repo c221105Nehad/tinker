@@ -3,7 +3,9 @@ import Lab01Cube from "./Lab01Cube";
 import Lab02Lights from "./Lab02Lights";
 import Lab03Camera from './Lab03Camera';
 import Lab04Gltf from './Lab04Gltf';
-import Lab05Raycast from './Lab05Raycast'
+import Lab05Raycast from './Lab05Raycast';
+import Lab06ExportChair from './Lab06ExportChair';
+import Lab07Viewer from './Lab07Viewer'
 
 const labs = [
   { id: "cube", title: "01 · Cube", Component: Lab01Cube },
@@ -11,6 +13,8 @@ const labs = [
   { id: 'camera', title: '03 · Camera', Component: Lab03Camera },
   { id: 'gltf', title: '04 · GLB', Component: Lab04Gltf },
   { id: 'raycast', title: '05 · Raycast', Component: Lab05Raycast },
+  { id: 'export', title: '06 · Export chair', Component: Lab06ExportChair },
+  { id: 'viewer', title: '07 · Viewer', Component: Lab07Viewer, forceFallback: true },
 ];
 
 export default function LabsApp() {
