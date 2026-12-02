@@ -1,12 +1,16 @@
 import { useState } from "react";
 import Lab01Cube from "./Lab01Cube";
 import Lab02Lights from "./Lab02Lights";
-import Lab03Camera from './Lab03Camera'
+import Lab03Camera from './Lab03Camera';
+import Lab04Gltf from './Lab04Gltf';
+import Lab05Raycast from './Lab05Raycast'
 
 const labs = [
   { id: "cube", title: "01 · Cube", Component: Lab01Cube },
   { id: "lights", title: "02 · Lights", Component: Lab02Lights },
   { id: 'camera', title: '03 · Camera', Component: Lab03Camera },
+  { id: 'gltf', title: '04 · GLB', Component: Lab04Gltf },
+  { id: 'raycast', title: '05 · Raycast', Component: Lab05Raycast },
 ];
 
 export default function LabsApp() {
