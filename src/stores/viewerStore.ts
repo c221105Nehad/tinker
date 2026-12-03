@@ -41,18 +41,30 @@ export const useViewer = create<State>((set, get) => ({
   nextStep: () => {
     const { guide, currentStep } = get()
     if (!guide) return
-    set({ currentStep: Math.min(currentStep + 1, guide.steps.length - 1) })
+    set({
+      currentStep: Math.min(currentStep + 1, guide.steps.length - 1),
+      selectedPart: null,
+      hoveredPart: null,
+    })
   },
 
   prevStep: () => {
     const { currentStep } = get()
-    set({ currentStep: Math.max(currentStep - 1, 0) })
+    set({
+      currentStep: Math.max(currentStep - 1, 0),
+      selectedPart: null,
+      hoveredPart: null,
+    })
   },
 
   goToStep: (i) => {
     const { guide } = get()
     if (!guide) return
-    set({ currentStep: Math.max(0, Math.min(i, guide.steps.length - 1)) })
+    set({
+      currentStep: Math.max(0, Math.min(i, guide.steps.length - 1)),
+      selectedPart: null,
+      hoveredPart: null,
+    })
   },
 
   setMode: (mode) => set({ mode }),

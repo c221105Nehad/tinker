@@ -1,10 +1,12 @@
 import { Suspense, useCallback, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls, useCursor, useProgress } from '@react-three/drei'
+import { useCursor, useProgress } from '@react-three/drei'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { GuideModel } from './GuideModel'
 import { isWebGLAvailable } from '../../lib/webgl'
 import { useViewer } from '../../stores/viewerStore'
+import { CameraRig } from './CameraRig'
+// import { DEFAULT_POSITION } from '../../lib/camera'
 
 type Props = {
   modelPath: string
@@ -61,14 +63,7 @@ function Scene3D({ modelPath, alt }: { modelPath: string; alt: string }) {
           <shadowMaterial opacity={0.25} />
         </mesh>
 
-        <OrbitControls
-          makeDefault
-          enableDamping
-          target={[0, 0.43, 0]}
-          minDistance={1}
-          maxDistance={4}
-          maxPolarAngle={Math.PI / 2 - 0.05}
-        />
+        <CameraRig />
       </Canvas>
 
       {!loaded && (

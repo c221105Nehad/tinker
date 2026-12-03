@@ -13,32 +13,41 @@ export function GuideModel({ path, onLoaded }: Props) {
   const selectedPart = useViewer((s) => s.selectedPart)
   const setHoveredPart = useViewer((s) => s.setHoveredPart)
   const setSelectedPart = useViewer((s) => s.setSelectedPart)
+  const activeParts = useViewer((s) => s.guide?.steps[s.currentStep]?.highlight)
 
-  // One-time setup: shadows, and a private material per mesh
-  // so highlighting one part never affects another
+  // One-time setup: shadows, a private material per mesh, and transparency
+  // so non-active parts can fade
   useEffect(() => {
     scene.traverse((obj) => {
       const mesh = obj as Mesh
       if (!mesh.isMesh) return
       mesh.castShadow = true
       mesh.receiveShadow = true
-      mesh.material = (mesh.material as Material).clone()
+      const mat = (mesh.material as Material).clone()
+      mat.transparent = true
+      mesh.material = mat
     })
     onLoaded()
   }, [scene, onLoaded])
 
-  // Highlight whenever hover or selection changes
+  // Visual state: selected > hovered > active in this step > faded
   useEffect(() => {
     scene.traverse((obj) => {
       const mesh = obj as Mesh
       if (!mesh.isMesh) return
       const mat = mesh.material as MeshStandardMaterial
-      const isSelected = obj.name === selectedPart
-      const isHovered = obj.name === hoveredPart
-      mat.emissive.set(isSelected ? '#ff5a1f' : isHovered ? '#ffb199' : '#000000')
-      mat.emissiveIntensity = isSelected ? 0.6 : isHovered ? 0.35 : 0
+      const name = obj.name
+      const isSelected = name === selectedPart
+      const isHovered = name === hoveredPart
+      const isActive = !activeParts || (isPartName(name) && activeParts.includes(name))
+
+      mat.emissive.set(
+        isSelected ? '#ff5a1f' : isHovered ? '#ffb199' : isActive ? '#ff5a1f' : '#000000',
+      )
+      mat.emissiveIntensity = isSelected ? 0.6 : isHovered ? 0.35 : isActive ? 0.12 : 0
+      mat.opacity = isActive || isHovered || isSelected ? 1 : 0.2
     })
-  }, [scene, hoveredPart, selectedPart])
+  }, [scene, hoveredPart, selectedPart, activeParts])
 
   return (
     <primitive

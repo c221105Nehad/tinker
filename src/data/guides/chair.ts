@@ -40,7 +40,7 @@ export const chairGuide: Guide = {
         'Align each front leg with the mounting holes. Insert two screws per leg and tighten by hand.',
       tools: ['Phillips screwdriver'],
       highlight: ['leg_front_left', 'leg_front_right', 'seat'],
-      cameraPosition: [1.5, 1, 2],
+      cameraPosition: [1.5, 1, -2],
       cameraTarget: [0, 0.3, 0],
       fallbackImage: '/images/steps/chair-02.svg',
     },
