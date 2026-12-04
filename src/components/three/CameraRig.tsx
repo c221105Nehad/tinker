@@ -14,8 +14,17 @@ export function CameraRig() {
   const goalTarget = useMemo(() => new Vector3(), [])
 
   const step = useViewer((s) => s.guide?.steps[s.currentStep])
-  const position = step?.cameraPosition ?? DEFAULT_POSITION
-  const target = step?.cameraTarget ?? DEFAULT_TARGET
+  const overview = useViewer((s) => s.guide?.overview)
+  const overviewPosition = overview?.position ?? DEFAULT_POSITION
+  const overviewTarget = overview?.target ?? DEFAULT_TARGET
+  const position = step?.cameraPosition ?? overviewPosition
+  const target = step?.cameraTarget ?? overviewTarget
+
+  // Zoom limits scale with the size of this guide's overview shot
+  const distance = useMemo(
+    () => new Vector3(...overviewPosition).distanceTo(new Vector3(...overviewTarget)),
+    [overviewPosition, overviewTarget],
+  )
 
   useEffect(() => {
     goalPosition.set(...position)
@@ -50,9 +59,9 @@ export function CameraRig() {
       makeDefault
       enableDamping
       dampingFactor={0.08}
-      target={DEFAULT_TARGET}
-      minDistance={1}
-      maxDistance={4}
+      target={overviewTarget}
+      minDistance={distance * 0.4}
+      maxDistance={distance * 1.6}
       maxPolarAngle={Math.PI / 2 - 0.05}
       onStart={() => {
         animating.current = false

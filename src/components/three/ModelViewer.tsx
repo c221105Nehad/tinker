@@ -7,7 +7,7 @@ import { isWebGLAvailable } from '../../lib/webgl'
 import { useViewer } from '../../stores/viewerStore'
 import { CameraRig } from './CameraRig'
 import { ExplodeToggle } from '../ui/ExplodeToggle'
-// import { DEFAULT_POSITION } from '../../lib/camera'
+import { DEFAULT_POSITION } from '../../lib/camera'
 
 type Props = {
   modelPath: string
@@ -38,6 +38,7 @@ function Scene3D({ modelPath, alt }: { modelPath: string; alt: string }) {
   const handleLoaded = useCallback(() => setLoaded(true), [])
   const hoveredPart = useViewer((s) => s.hoveredPart)
   const setSelectedPart = useViewer((s) => s.setSelectedPart)
+  const startPosition = useViewer((s) => s.guide?.overview.position) ?? DEFAULT_POSITION
 
   useCursor(hoveredPart !== null)
 
@@ -46,7 +47,7 @@ function Scene3D({ modelPath, alt }: { modelPath: string; alt: string }) {
       <Canvas
         shadows
         dpr={[1, 2]}
-        camera={{ position: [1.6, 1.2, 2], fov: 40 }}
+        camera={{ position: startPosition, fov: 40 }}
         role="img"
         aria-label={`${alt} (interactive 3D view, drag to rotate)`}
         onPointerMissed={() => setSelectedPart(null)}

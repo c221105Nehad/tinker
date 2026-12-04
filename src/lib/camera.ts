@@ -1,6 +1,6 @@
-export type Vec3 = [number, number, number]
+import type { Vec3 } from '../data/types'
 
-// The overview shown on step 1, and whenever a step has no camera of its own
+// Fallback overview, used only when no guide is loaded
 export const DEFAULT_POSITION: Vec3 = [1.6, 1.2, 2]
 export const DEFAULT_TARGET: Vec3 = [0, 0.43, 0]
 

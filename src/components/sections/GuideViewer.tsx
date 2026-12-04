@@ -7,11 +7,16 @@ import { StepControls } from "../ui/StepControls";
 import { ToolList } from "../ui/ToolList";
 import { ModelViewer } from "../three/ModelViewer";
 import { PartsList } from "../ui/PartsList";
+import { guides } from '../../data/guides'
 
 export function GuideViewer() {
   const guide = useViewer((s) => s.guide);
   const currentStep = useViewer((s) => s.currentStep);
   const setGuide = useViewer((s) => s.setGuide);
+
+  useEffect(() => {
+  setGuide(guides[1]) // 0 = chair, 1 = laptop, 2 = bike
+}, [setGuide])
 
   useEffect(() => {
     setGuide(chairGuide);

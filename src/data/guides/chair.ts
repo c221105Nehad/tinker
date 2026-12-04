@@ -3,6 +3,7 @@ import type { Guide } from '../types'
 export const chairGuide: Guide = {
   id: 'chair-001',
   title: 'Assembly: Oak Dining Chair',
+  summary: 'Put together a solid oak dining chair from four legs, a seat, and a backrest.',
   category: 'furniture',
   difficulty: 'easy',
   timeEstimate: '20–30 min',
@@ -16,6 +17,15 @@ export const chairGuide: Guide = {
     'leg_back_right',
   ],
   tools: ['Allen key (included)', 'Phillips screwdriver'],
+  overview: { position: [1.6, 1.2, 2], target: [0, 0.43, 0] },
+  explode: {
+    seat: [0, 0.25, 0],
+    backrest: [0, 0.5, -0.25],
+    leg_front_left: [0.2, 0, 0.2],
+    leg_front_right: [-0.2, 0, 0.2],
+    leg_back_left: [0.2, 0, -0.2],
+    leg_back_right: [-0.2, 0, -0.2],
+  },
   steps: [
     {
       id: 1,
@@ -40,7 +50,7 @@ export const chairGuide: Guide = {
         'Align each front leg with the mounting holes. Insert two screws per leg and tighten by hand.',
       tools: ['Phillips screwdriver'],
       highlight: ['leg_front_left', 'leg_front_right', 'seat'],
-      cameraPosition: [1.5, 1, -2],
+      cameraPosition: [1.5, 1, 2],
       cameraTarget: [0, 0.3, 0],
       fallbackImage: '/images/steps/chair-02.svg',
     },
@@ -51,7 +61,7 @@ export const chairGuide: Guide = {
         'Repeat for the back legs. Do not fully tighten yet — you will need slight play to align the backrest.',
       tools: ['Phillips screwdriver'],
       highlight: ['leg_back_left', 'leg_back_right', 'seat'],
-      cameraPosition: [-1.5, 1, 2],
+      cameraPosition: [-1.5, 1, -2],
       cameraTarget: [0, 0.3, 0],
       fallbackImage: '/images/steps/chair-03.svg',
     },
@@ -85,5 +95,3 @@ export const chairGuide: Guide = {
     },
   ],
 }
-
-export const guides: Guide[] = [chairGuide]
