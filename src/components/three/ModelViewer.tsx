@@ -6,6 +6,7 @@ import { GuideModel } from './GuideModel'
 import { isWebGLAvailable } from '../../lib/webgl'
 import { useViewer } from '../../stores/viewerStore'
 import { CameraRig } from './CameraRig'
+import { ExplodeToggle } from '../ui/ExplodeToggle'
 // import { DEFAULT_POSITION } from '../../lib/camera'
 
 type Props = {
@@ -75,6 +76,8 @@ function Scene3D({ modelPath, alt }: { modelPath: string; alt: string }) {
           <span className="text-xs tabular-nums">{Math.round(progress)}%</span>
         </div>
       )}
+
+      {loaded && <ExplodeToggle />}
     </>
   )
 }

@@ -1,22 +1,30 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
-import type { Material, Mesh, MeshStandardMaterial } from 'three'
+import type { Material, Mesh, MeshStandardMaterial, Vector3 } from 'three'
 import { useViewer } from '../../stores/viewerStore'
 import { isPartName } from '../../data/types'
+import { EXPLODE_OFFSETS } from '../../data/explode'
+import { prefersReducedMotion } from '../../lib/camera'
 
 type Props = { path: string; onLoaded: () => void }
 
 export function GuideModel({ path, onLoaded }: Props) {
-  const { scene } = useGLTF(path)
+  const { scene: original } = useGLTF(path)
+  // Work on our own copy, so moving parts never changes the cached original
+  const scene = useMemo(() => original.clone(true), [original])
+
   const hoveredPart = useViewer((s) => s.hoveredPart)
   const selectedPart = useViewer((s) => s.selectedPart)
   const setHoveredPart = useViewer((s) => s.setHoveredPart)
   const setSelectedPart = useViewer((s) => s.setSelectedPart)
   const activeParts = useViewer((s) => s.guide?.steps[s.currentStep]?.highlight)
 
-  // One-time setup: shadows, a private material per mesh, and transparency
-  // so non-active parts can fade
+  const restPositions = useMemo(() => new Map<string, Vector3>(), [])
+  const progress = useRef(0) // 0 = assembled, 1 = fully exploded
+
+  // One-time setup: shadows, private materials, and each part's resting position
   useEffect(() => {
     scene.traverse((obj) => {
       const mesh = obj as Mesh
@@ -26,9 +34,10 @@ export function GuideModel({ path, onLoaded }: Props) {
       const mat = (mesh.material as Material).clone()
       mat.transparent = true
       mesh.material = mat
+      restPositions.set(mesh.name, mesh.position.clone())
     })
     onLoaded()
-  }, [scene, onLoaded])
+  }, [scene, onLoaded, restPositions])
 
   // Visual state: selected > hovered > active in this step > faded
   useEffect(() => {
@@ -48,6 +57,32 @@ export function GuideModel({ path, onLoaded }: Props) {
       mat.opacity = isActive || isHovered || isSelected ? 1 : 0.2
     })
   }, [scene, hoveredPart, selectedPart, activeParts])
+
+  // Slide parts toward their exploded (or assembled) positions
+  useFrame((_, delta) => {
+    const target = useViewer.getState().mode === 'exploded' ? 1 : 0
+    if (progress.current === target) return
+
+    if (prefersReducedMotion()) {
+      progress.current = target
+    } else {
+      progress.current += (target - progress.current) * (1 - Math.exp(-5 * delta))
+      if (Math.abs(target - progress.current) < 0.001) progress.current = target
+    }
+
+    const eased = progress.current * progress.current * (3 - 2 * progress.current)
+    scene.traverse((obj) => {
+      if (!isPartName(obj.name)) return
+      const rest = restPositions.get(obj.name)
+      const offset = EXPLODE_OFFSETS[obj.name]
+      if (!rest || !offset) return
+      obj.position.set(
+        rest.x + offset[0] * eased,
+        rest.y + offset[1] * eased,
+        rest.z + offset[2] * eased,
+      )
+    })
+  })
 
   return (
     <primitive
