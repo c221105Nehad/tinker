@@ -1,64 +1,57 @@
-import { useEffect } from "react";
-import { useViewer } from "../../stores/viewerStore";
-import { chairGuide } from "../../data/guides/chair";
-import { DifficultyBadge } from "../ui/DifficultyBadge";
-import { StepList } from "../ui/StepList";
-import { StepControls } from "../ui/StepControls";
-import { ToolList } from "../ui/ToolList";
-import { ModelViewer } from "../three/ModelViewer";
-import { PartsList } from "../ui/PartsList";
-import { guides } from '../../data/guides'
+import { useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import { useViewer } from '../../stores/viewerStore'
+import type { Guide } from '../../data/types'
+import { DifficultyBadge } from '../ui/DifficultyBadge'
+import { StepList } from '../ui/StepList'
+import { StepControls } from '../ui/StepControls'
+import { ToolList } from '../ui/ToolList'
+import { PartsList } from '../ui/PartsList'
+import { ModelViewer } from '../three/ModelViewer'
 
-export function GuideViewer() {
-  const guide = useViewer((s) => s.guide);
-  const currentStep = useViewer((s) => s.currentStep);
-  const setGuide = useViewer((s) => s.setGuide);
-
-  useEffect(() => {
-  setGuide(guides[1]) // 0 = chair, 1 = laptop, 2 = bike
-}, [setGuide])
+export function GuideViewer({ guide: requested }: { guide: Guide }) {
+  const guide = useViewer((s) => s.guide)
+  const currentStep = useViewer((s) => s.currentStep)
+  const setGuide = useViewer((s) => s.setGuide)
+  const nextStep = useViewer((s) => s.nextStep)
+  const prevStep = useViewer((s) => s.prevStep)
 
   useEffect(() => {
-    setGuide(chairGuide);
-  }, [setGuide]);
-
-  const nextStep = useViewer((s) => s.nextStep);
-  const prevStep = useViewer((s) => s.prevStep);
+    setGuide(requested)
+  }, [requested, setGuide])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      const target = e.target as HTMLElement;
-      if (target.closest('input, textarea, select, [contenteditable="true"]'))
-        return;
-      if (e.key === "ArrowRight") nextStep();
-      if (e.key === "ArrowLeft") prevStep();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [nextStep, prevStep]);
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      const target = e.target as HTMLElement
+      if (target.closest('input, textarea, select, [contenteditable="true"]')) return
+      if (e.key === 'ArrowRight') nextStep()
+      if (e.key === 'ArrowLeft') prevStep()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [nextStep, prevStep])
 
-  if (!guide) return null;
-  const step = guide.steps[currentStep];
+  // Wait until the store holds the guide the URL asked for, so nothing flashes stale content
+  if (!guide || guide.id !== requested.id) return null
+  const step = guide.steps[currentStep]
 
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[240px_1fr_280px]">
-      {/* Left: step list */}
       <div className="lg:sticky lg:top-6 lg:self-start">
-        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink/60">
-          Steps
-        </h2>
+        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink/60">Steps</h2>
         <StepList />
       </div>
 
-      {/* Center: visual + description */}
       <main id="main" tabIndex={-1} className="space-y-6 focus:outline-none">
-        {/* Announces step changes to screen readers, hidden visually */}
         <p role="status" className="sr-only">
           Step {currentStep + 1} of {guide.steps.length}: {step.title}
         </p>
 
         <header className="space-y-2">
+          <Link to="/" className="inline-block text-sm text-ink/60 hover:text-ink">
+            ← All guides
+          </Link>
           <div className="flex items-center gap-3">
             <DifficultyBadge level={guide.difficulty} />
             <span className="text-sm text-ink/60">{guide.timeEstimate}</span>
@@ -66,7 +59,6 @@ export function GuideViewer() {
           <h1 className="text-2xl font-semibold sm:text-3xl">{guide.title}</h1>
         </header>
 
-        {/* 3D canvas will replace this in Week 3 */}
         <div className="relative">
           <ModelViewer
             modelPath={guide.modelPath}
@@ -80,18 +72,14 @@ export function GuideViewer() {
 
         <section className="space-y-3 rounded-2xl bg-white p-6 shadow-sm">
           <h2 className="text-xl font-semibold">
-            {String(currentStep + 1).padStart(2, "0")} — {step.title}
+            {String(currentStep + 1).padStart(2, '0')} — {step.title}
           </h2>
           <p className="text-ink/70">{step.description}</p>
           <StepControls />
         </section>
       </main>
 
-      {/* Right: tools + parts */}
-      <aside
-        aria-label="Tools and parts"
-        className="space-y-6 lg:sticky lg:top-6 lg:self-start"
-      >
+      <aside aria-label="Tools and parts" className="space-y-6 lg:sticky lg:top-6 lg:self-start">
         <section className="rounded-2xl bg-white p-5 shadow-sm">
           <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink/60">
             Tools for this step
@@ -106,5 +94,5 @@ export function GuideViewer() {
         </section>
       </aside>
     </div>
-  );
+  )
 }

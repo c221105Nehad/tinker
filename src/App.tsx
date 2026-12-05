@@ -1,4 +1,8 @@
-import { GuideViewer } from './components/sections/GuideViewer'
+import { Link, Route, Routes } from 'react-router-dom'
+import { HomePage } from './pages/HomePage'
+import { GuidePage } from './pages/GuidePage'
+import { NotFoundPage } from './pages/NotFoundPage'
+import { ScrollToTop } from './components/ui/ScrollToTop'
 
 export default function App() {
   return (
@@ -7,15 +11,23 @@ export default function App() {
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper"
       >
-        Skip to guide
+        Skip to content
       </a>
       <header className="border-b border-ink/10 bg-paper/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <span className="text-lg font-semibold tracking-tight">Tinker</span>
+          <Link to="/" className="text-lg font-semibold tracking-tight">
+            Tinker
+          </Link>
           <span className="text-sm text-ink/60">Repair guides, in 3D</span>
         </div>
       </header>
-      <GuideViewer />
+
+      <ScrollToTop />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/guides/:id" element={<GuidePage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
     </div>
   )
 }
