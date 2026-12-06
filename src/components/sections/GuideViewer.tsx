@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useViewer } from '../../stores/viewerStore'
 import type { Guide } from '../../data/types'
@@ -7,7 +7,9 @@ import { StepList } from '../ui/StepList'
 import { StepControls } from '../ui/StepControls'
 import { ToolList } from '../ui/ToolList'
 import { PartsList } from '../ui/PartsList'
-import { ModelViewer } from '../three/ModelViewer'
+import { ErrorBoundary } from '../ui/ErrorBoundary'
+import { ViewerSkeleton } from '../ui/ViewerSkeleton'
+import { LazyModelViewer } from '../../lib/lazyViewer'
 
 export function GuideViewer({ guide: requested }: { guide: Guide }) {
   const guide = useViewer((s) => s.guide)
@@ -36,6 +38,8 @@ export function GuideViewer({ guide: requested }: { guide: Guide }) {
   if (!guide || guide.id !== requested.id) return null
   const step = guide.steps[currentStep]
 
+  const viewerAlt = `Step ${currentStep + 1}: ${step.title}`
+
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[240px_1fr_280px]">
       <div className="lg:sticky lg:top-6 lg:self-start">
@@ -60,11 +64,23 @@ export function GuideViewer({ guide: requested }: { guide: Guide }) {
         </header>
 
         <div className="relative">
-          <ModelViewer
-            modelPath={guide.modelPath}
-            fallbackImage={step.fallbackImage}
-            alt={`Step ${currentStep + 1}: ${step.title}`}
-          />
+          <ErrorBoundary
+  fallback={
+    <ViewerSkeleton
+      src={step.fallbackImage}
+      alt={viewerAlt}
+      note="The 3D viewer couldn’t load. Showing a still image."
+    />
+  }
+>
+  <Suspense fallback={<ViewerSkeleton src={step.fallbackImage} alt={viewerAlt} />}>
+    <LazyModelViewer
+      modelPath={guide.modelPath}
+      fallbackImage={step.fallbackImage}
+      alt={viewerAlt}
+    />
+  </Suspense>
+</ErrorBoundary>
           <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-ink/80 px-3 py-1 text-xs text-paper">
             Step {currentStep + 1} of {guide.steps.length}
           </span>
