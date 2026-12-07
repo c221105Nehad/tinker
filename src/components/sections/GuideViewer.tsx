@@ -9,6 +9,7 @@ import { ToolList } from '../ui/ToolList'
 import { PartsList } from '../ui/PartsList'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { ViewerSkeleton } from '../ui/ViewerSkeleton'
+import { ViewToggle } from '../ui/ViewToggle'
 import { LazyModelViewer } from '../../lib/lazyViewer'
 
 export function GuideViewer({ guide: requested }: { guide: Guide }) {
@@ -17,6 +18,7 @@ export function GuideViewer({ guide: requested }: { guide: Guide }) {
   const setGuide = useViewer((s) => s.setGuide)
   const nextStep = useViewer((s) => s.nextStep)
   const prevStep = useViewer((s) => s.prevStep)
+  const view3d = useViewer((s) => s.view3d)
 
   useEffect(() => {
     setGuide(requested)
@@ -37,7 +39,6 @@ export function GuideViewer({ guide: requested }: { guide: Guide }) {
   // Wait until the store holds the guide the URL asked for, so nothing flashes stale content
   if (!guide || guide.id !== requested.id) return null
   const step = guide.steps[currentStep]
-
   const viewerAlt = `Step ${currentStep + 1}: ${step.title}`
 
   return (
@@ -64,23 +65,28 @@ export function GuideViewer({ guide: requested }: { guide: Guide }) {
         </header>
 
         <div className="relative">
-          <ErrorBoundary
-  fallback={
-    <ViewerSkeleton
-      src={step.fallbackImage}
-      alt={viewerAlt}
-      note="The 3D viewer couldn’t load. Showing a still image."
-    />
-  }
->
-  <Suspense fallback={<ViewerSkeleton src={step.fallbackImage} alt={viewerAlt} />}>
-    <LazyModelViewer
-      modelPath={guide.modelPath}
-      fallbackImage={step.fallbackImage}
-      alt={viewerAlt}
-    />
-  </Suspense>
-</ErrorBoundary>
+          {view3d ? (
+            <ErrorBoundary
+              fallback={
+                <ViewerSkeleton
+                  src={step.fallbackImage}
+                  alt={viewerAlt}
+                  note="The 3D viewer couldn’t load. Showing a still image."
+                />
+              }
+            >
+              <Suspense fallback={<ViewerSkeleton src={step.fallbackImage} alt={viewerAlt} />}>
+                <LazyModelViewer
+                  modelPath={guide.modelPath}
+                  fallbackImage={step.fallbackImage}
+                  alt={viewerAlt}
+                />
+              </Suspense>
+            </ErrorBoundary>
+          ) : (
+            <ViewerSkeleton src={step.fallbackImage} alt={viewerAlt} note={null} />
+          )}
+          <ViewToggle />
           <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-ink/80 px-3 py-1 text-xs text-paper">
             Step {currentStep + 1} of {guide.steps.length}
           </span>

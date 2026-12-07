@@ -1,10 +1,14 @@
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { HomePage } from './pages/HomePage'
 import { GuidePage } from './pages/GuidePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ScrollToTop } from './components/ui/ScrollToTop'
+import { ErrorBoundary } from './components/ui/ErrorBoundary'
+import { AppErrorScreen } from './components/ui/AppErrorScreen'
 
 export default function App() {
+  const { pathname } = useLocation()
+
   return (
     <div className="min-h-full">
       <a
@@ -23,11 +27,13 @@ export default function App() {
       </header>
 
       <ScrollToTop />
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/guides/:id" element={<GuidePage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      <ErrorBoundary key={pathname} fallback={<AppErrorScreen />}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/guides/:id" element={<GuidePage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </ErrorBoundary>
     </div>
   )
 }

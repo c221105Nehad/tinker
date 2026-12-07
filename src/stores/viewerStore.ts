@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { Guide, PartName } from '../data/types'
+import { readView3d, writeView3d } from '../lib/preferences'
 
 type ViewerMode = 'normal' | 'exploded'
 
@@ -10,6 +11,7 @@ type State = {
   hoveredPart: PartName | null
   selectedPart: PartName | null
   isLoading: boolean
+  view3d: boolean
 
   setGuide: (g: Guide) => void
   nextStep: () => void
@@ -19,6 +21,7 @@ type State = {
   setHoveredPart: (p: PartName | null) => void
   setSelectedPart: (p: PartName | null) => void
   setLoading: (b: boolean) => void
+  setView3d: (on: boolean) => void
 }
 
 export const useViewer = create<State>((set, get) => ({
@@ -28,15 +31,10 @@ export const useViewer = create<State>((set, get) => ({
   hoveredPart: null,
   selectedPart: null,
   isLoading: true,
+  view3d: readView3d(),
 
   setGuide: (guide) =>
-    set({
-      guide,
-      currentStep: 0,
-      mode: 'normal',
-      hoveredPart: null,
-      selectedPart: null,
-    }),
+    set({ guide, currentStep: 0, mode: 'normal', hoveredPart: null, selectedPart: null }),
 
   nextStep: () => {
     const { guide, currentStep } = get()
@@ -71,4 +69,8 @@ export const useViewer = create<State>((set, get) => ({
   setHoveredPart: (hoveredPart) => set({ hoveredPart }),
   setSelectedPart: (selectedPart) => set({ selectedPart }),
   setLoading: (isLoading) => set({ isLoading }),
+  setView3d: (view3d) => {
+    writeView3d(view3d)
+    set({ view3d })
+  },
 }))

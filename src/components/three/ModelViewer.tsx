@@ -1,13 +1,14 @@
 import { Suspense, useCallback, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { useCursor, useProgress } from '@react-three/drei'
+import { Button } from '../ui/Button'
 import { ErrorBoundary } from '../ui/ErrorBoundary'
+import { ExplodeToggle } from '../ui/ExplodeToggle'
 import { GuideModel } from './GuideModel'
+import { CameraRig } from './CameraRig'
+import { DEFAULT_POSITION } from '../../lib/camera'
 import { isWebGLAvailable } from '../../lib/webgl'
 import { useViewer } from '../../stores/viewerStore'
-import { CameraRig } from './CameraRig'
-import { ExplodeToggle } from '../ui/ExplodeToggle'
-import { DEFAULT_POSITION } from '../../lib/camera'
 
 type Props = {
   modelPath: string
@@ -34,6 +35,8 @@ function FallbackImage({ src, alt, note }: { src: string; alt: string; note?: st
 
 function Scene3D({ modelPath, alt }: { modelPath: string; alt: string }) {
   const [loaded, setLoaded] = useState(false)
+  const [contextLost, setContextLost] = useState(false)
+  const [canvasKey, setCanvasKey] = useState(0)
   const { progress } = useProgress()
   const handleLoaded = useCallback(() => setLoaded(true), [])
   const hoveredPart = useViewer((s) => s.hoveredPart)
@@ -45,12 +48,23 @@ function Scene3D({ modelPath, alt }: { modelPath: string; alt: string }) {
   return (
     <>
       <Canvas
+        key={canvasKey}
         shadows
         dpr={[1, 2]}
         camera={{ position: startPosition, fov: 40 }}
         role="img"
         aria-label={`${alt} (interactive 3D view, drag to rotate)`}
         onPointerMissed={() => setSelectedPart(null)}
+        onCreated={({ gl }) => {
+          // Phones can take the graphics context away (for example when you switch apps).
+          // Three.js restores it by itself if allowed, so we only need to tell the visitor.
+          const canvas = gl.domElement
+          canvas.addEventListener('webglcontextlost', (event) => {
+            event.preventDefault()
+            setContextLost(true)
+          })
+          canvas.addEventListener('webglcontextrestored', () => setContextLost(false))
+        }}
       >
         <color attach="background" args={['#f7f7f5']} />
         <ambientLight intensity={0.6} />
@@ -78,12 +92,29 @@ function Scene3D({ modelPath, alt }: { modelPath: string; alt: string }) {
         </div>
       )}
 
+      {contextLost && (
+        <div
+          role="alert"
+          className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-paper/90 px-4 text-center text-sm text-ink/70"
+        >
+          <p>The 3D view was interrupted.</p>
+          <Button
+            onClick={() => {
+              setContextLost(false)
+              setCanvasKey((k) => k + 1)
+            }}
+          >
+            Reload 3D view
+          </Button>
+        </div>
+      )}
+
       {loaded && <ExplodeToggle />}
     </>
   )
 }
+
 export function ModelViewer({ modelPath, fallbackImage, alt, forceFallback = false }: Props) {
-  // console.log('ModelViewer got:', { forceFallback, modelPath })
   const [webgl] = useState(isWebGLAvailable)
 
   return (
