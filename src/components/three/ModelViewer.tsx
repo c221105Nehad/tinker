@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useState } from 'react'
+import { Suspense, useCallback, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { useCursor, useProgress } from '@react-three/drei'
 import { Button } from '../ui/Button'
@@ -6,6 +6,7 @@ import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { ExplodeToggle } from '../ui/ExplodeToggle'
 import { GuideModel } from './GuideModel'
 import { CameraRig } from './CameraRig'
+import { FpsMeter } from './FpsMeter'
 import { DEFAULT_POSITION } from '../../lib/camera'
 import { isWebGLAvailable } from '../../lib/webgl'
 import { useViewer } from '../../stores/viewerStore'
@@ -37,6 +38,8 @@ function Scene3D({ modelPath, alt }: { modelPath: string; alt: string }) {
   const [loaded, setLoaded] = useState(false)
   const [contextLost, setContextLost] = useState(false)
   const [canvasKey, setCanvasKey] = useState(0)
+  const meterRef = useRef<HTMLParagraphElement>(null)
+  const [showFps] = useState(() => new URLSearchParams(window.location.search).has('fps'))
   const { progress } = useProgress()
   const handleLoaded = useCallback(() => setLoaded(true), [])
   const hoveredPart = useViewer((s) => s.hoveredPart)
@@ -50,12 +53,13 @@ function Scene3D({ modelPath, alt }: { modelPath: string; alt: string }) {
       <Canvas
         key={canvasKey}
         shadows
+        frameloop="demand"
         dpr={[1, 2]}
         camera={{ position: startPosition, fov: 40 }}
         role="img"
         aria-label={`${alt} (interactive 3D view, drag to rotate)`}
         onPointerMissed={() => setSelectedPart(null)}
-        onCreated={({ gl }) => {
+        onCreated={({ gl, invalidate }) => {
           // Phones can take the graphics context away (for example when you switch apps).
           // Three.js restores it by itself if allowed, so we only need to tell the visitor.
           const canvas = gl.domElement
@@ -63,12 +67,24 @@ function Scene3D({ modelPath, alt }: { modelPath: string; alt: string }) {
             event.preventDefault()
             setContextLost(true)
           })
-          canvas.addEventListener('webglcontextrestored', () => setContextLost(false))
+          canvas.addEventListener('webglcontextrestored', () => {
+            setContextLost(false)
+            invalidate()
+          })
         }}
       >
         <color attach="background" args={['#f7f7f5']} />
         <ambientLight intensity={0.6} />
-        <directionalLight position={[3, 5, 2]} intensity={2} castShadow />
+        <directionalLight
+          position={[3, 5, 2]}
+          intensity={2}
+          castShadow
+          shadow-mapSize={[1024, 1024]}
+          shadow-camera-left={-2}
+          shadow-camera-right={2}
+          shadow-camera-top={2}
+          shadow-camera-bottom={-2}
+        />
 
         <Suspense fallback={null}>
           <GuideModel path={modelPath} onLoaded={handleLoaded} />
@@ -80,7 +96,17 @@ function Scene3D({ modelPath, alt }: { modelPath: string; alt: string }) {
         </mesh>
 
         <CameraRig />
+        {showFps && <FpsMeter target={meterRef} />}
       </Canvas>
+
+      {showFps && (
+        <p
+          ref={meterRef}
+          className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-ink/80 px-3 py-1 font-mono text-xs text-paper"
+        >
+          measuring…
+        </p>
+      )}
 
       {!loaded && (
         <div

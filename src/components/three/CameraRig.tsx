@@ -10,6 +10,7 @@ export function CameraRig() {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
   const animating = useRef(false)
   const camera = useThree((s) => s.camera)
+  const invalidate = useThree((s) => s.invalidate)
   const goalPosition = useMemo(() => new Vector3(), [])
   const goalTarget = useMemo(() => new Vector3(), [])
 
@@ -35,10 +36,12 @@ export function CameraRig() {
       controls.current.target.copy(goalTarget)
       controls.current.update()
       animating.current = false
-      return
+    } else {
+      animating.current = true
     }
-    animating.current = true
-  }, [position, target, camera, goalPosition, goalTarget])
+    // The scene only draws when asked to, so ask for the frame that starts the move
+    invalidate()
+  }, [position, target, camera, goalPosition, goalTarget, invalidate])
 
   useFrame((state, delta) => {
     if (!animating.current || !controls.current) return
@@ -50,6 +53,8 @@ export function CameraRig() {
 
     if (state.camera.position.distanceTo(goalPosition) < 0.01) {
       animating.current = false
+    } else {
+      state.invalidate() // keep drawing until the move is finished
     }
   })
 
