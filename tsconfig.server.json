@@ -12,5 +12,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["server", "scripts", "drizzle.config.ts", "src/data"]
+  "include": ["api", "server", "scripts", "drizzle.config.ts", "src/data"]
 }

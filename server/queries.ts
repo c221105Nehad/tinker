@@ -1,7 +1,7 @@
 import { asc, eq } from 'drizzle-orm'
 import type { Guide, Step } from '../src/data/types'
-import type { Db } from './db'
-import { guides, steps } from './schema'
+import type { Db } from './db.js'
+import { guides, steps } from './schema.js'
 
 type GuideRow = typeof guides.$inferSelect
 type StepRow = typeof steps.$inferSelect

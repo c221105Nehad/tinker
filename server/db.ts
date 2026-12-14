@@ -1,7 +1,7 @@
 import { neon } from '@neondatabase/serverless'
 import { drizzle } from 'drizzle-orm/neon-http'
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core'
-import * as schema from './schema'
+import * as schema from './schema.js'
 
 // Any Postgres driver's database object fits this type, which is what lets tests use a
 // different driver than production.

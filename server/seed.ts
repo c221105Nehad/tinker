@@ -1,8 +1,8 @@
 import { eq } from 'drizzle-orm'
 import type { Guide } from '../src/data/types'
-import type { Db } from './db'
-import { guides, steps } from './schema'
-import { validateGuide } from './validate'
+import type { Db } from './db.js'
+import { guides, steps } from './schema.js'
+import { validateGuide } from '../src/data/validate'
 
 // Safe to run again and again: it updates guides that exist and inserts the ones that do not.
 // It does not delete guides that are in the database but missing from the list.

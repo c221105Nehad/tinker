@@ -30,8 +30,11 @@ export function isPartName(value: string): value is PartName {
 
 export type Vec3 = [number, number, number]
 
-export type Difficulty = 'easy' | 'medium' | 'hard'
-export type Category = 'furniture' | 'electronics' | 'bike' | 'appliance'
+export const DIFFICULTIES = ['easy', 'medium', 'hard'] as const
+export type Difficulty = (typeof DIFFICULTIES)[number]
+
+export const CATEGORIES = ['furniture', 'electronics', 'bike', 'appliance'] as const
+export type Category = (typeof CATEGORIES)[number]
 
 export type Step = {
   id: number

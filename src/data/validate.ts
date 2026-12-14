@@ -1,6 +1,5 @@
-import { isPartName } from '../src/data/types'
-import type { Guide } from '../src/data/types'
-
+import { isPartName } from './types'
+import type { Guide } from './types'
 const isVec3 = (v: unknown): boolean =>
   Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === 'number' && Number.isFinite(n))
 
