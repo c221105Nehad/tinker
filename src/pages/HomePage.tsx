@@ -9,6 +9,7 @@ import { Button } from "../components/ui/Button";
 import { CategoryFilter } from "../components/ui/CategoryFilter";
 import { GuideCard } from "../components/ui/GuideCard";
 import { CardsSkeleton, ErrorPanel } from "../components/ui/LoadingStates";
+import { loadGuides, peekGuides } from "../lib/guideStore";
 
 // Search, filters, and the grid. It only exists once the guides have arrived.
 function GuideBrowser({ guides }: { guides: Guide[] }) {
@@ -98,7 +99,7 @@ function GuideBrowser({ guides }: { guides: Guide[] }) {
 
 export function HomePage() {
   useDocumentTitle("Tinker — Repair guides, in 3D");
-  const [state, retry] = useAsync(fetchGuides);
+  const [state, retry] = useAsync(loadGuides, peekGuides())
 
   return (
     <main

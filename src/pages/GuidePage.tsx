@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { useParams } from "react-router-dom";
-import { fetchGuide } from "../lib/api";
+import { loadGuide, peekGuide } from "../lib/guideStore";
 import { useAsync } from "../lib/useAsync";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { GuideViewer } from "../components/sections/GuideViewer";
@@ -11,11 +11,8 @@ export function GuidePage() {
   const { id = "" } = useParams<{ id: string }>();
 
   // A new id means a new function means a new request. useCallback keeps it steady otherwise.
-  const load = useCallback(
-    (signal: AbortSignal) => fetchGuide(id, signal),
-    [id],
-  );
-  const [state, retry] = useAsync(load);
+  const load = useCallback(() => loadGuide(id), [id]);
+  const [state, retry] = useAsync(load, peekGuide(id));
 
   const title =
     state.status === "loading"
