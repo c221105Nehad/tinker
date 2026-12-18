@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { Category, Guide } from "../data/types";
-import { fetchGuides } from "../lib/api";
+import { loadGuides, peekGuides } from "../lib/guideStore";
 import { filterGuides } from "../lib/search";
 import { useAsync } from "../lib/useAsync";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
@@ -9,7 +9,6 @@ import { Button } from "../components/ui/Button";
 import { CategoryFilter } from "../components/ui/CategoryFilter";
 import { GuideCard } from "../components/ui/GuideCard";
 import { CardsSkeleton, ErrorPanel } from "../components/ui/LoadingStates";
-import { loadGuides, peekGuides } from "../lib/guideStore";
 
 // Search, filters, and the grid. It only exists once the guides have arrived.
 function GuideBrowser({ guides }: { guides: Guide[] }) {

@@ -1,7 +1,8 @@
+import type { Authenticate } from './auth.js'
 import type { Db } from './db.js'
 import { getAllGuides, getGuideById } from './queries.js'
 
-type Deps = { getDb: () => Db }
+type Deps = { getDb: () => Db; getAuthenticate: () => Authenticate }
 
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
@@ -25,7 +26,22 @@ function json(body: unknown, status = 200, cache = status === 200 ? CACHEABLE : 
   return Response.json(body, { status, headers: { 'Cache-Control': cache } })
 }
 
-export function createHandler({ getDb }: Deps) {
+// Answers for signed-in visitors are personal, so no shared cache may keep them
+const PRIVATE = 'private, no-store'
+
+async function me(request: Request, authenticate: Authenticate): Promise<Response> {
+  const result = await authenticate(request)
+  if (result.ok) return Response.json({ user: result.user }, { headers: { 'Cache-Control': PRIVATE } })
+  if (result.reason === 'unavailable') {
+    return Response.json({ error: 'Sign-in is temporarily unavailable' }, { status: 503, headers: { 'Cache-Control': PRIVATE } })
+  }
+  return Response.json(
+    { error: 'Sign in required' },
+    { status: 401, headers: { 'Cache-Control': PRIVATE, 'WWW-Authenticate': 'Bearer' } },
+  )
+}
+
+export function createHandler({ getDb, getAuthenticate }: Deps) {
   return {
     async fetch(request: Request): Promise<Response> {
       if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -40,6 +56,10 @@ export function createHandler({ getDb }: Deps) {
       try {
         if (path === '/api/guides') {
           return json(await getAllGuides(getDb()))
+        }
+
+        if (path === '/api/me') {
+          return await me(request, getAuthenticate())
         }
 
         const match = path.match(/^\/api\/guides\/([^/]+)$/)

@@ -2,9 +2,12 @@ import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { HomePage } from './pages/HomePage'
 import { GuidePage } from './pages/GuidePage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { SignInPage } from './pages/SignInPage'
+import { AccountPage } from './pages/AccountPage'
 import { ScrollToTop } from './components/ui/ScrollToTop'
 import { ErrorBoundary } from './components/ui/ErrorBoundary'
 import { AppErrorScreen } from './components/ui/AppErrorScreen'
+import { AccountMenu } from './components/ui/AccountMenu'
 
 export default function App() {
   const { pathname } = useLocation()
@@ -22,7 +25,10 @@ export default function App() {
           <Link to="/" className="text-lg font-semibold tracking-tight">
             Tinker
           </Link>
-          <span className="text-sm text-ink/60">Repair guides, in 3D</span>
+          <div className="flex items-center gap-4">
+            <span className="hidden text-sm text-ink/60 sm:inline">Repair guides, in 3D</span>
+            <AccountMenu />
+          </div>
         </div>
       </header>
 
@@ -31,6 +37,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/guides/:id" element={<GuidePage />} />
+          <Route path="/sign-in" element={<SignInPage />} />
+          <Route path="/account" element={<AccountPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </ErrorBoundary>
