@@ -1,3 +1,4 @@
+import { ContinuePanel } from "../components/ui/ContinuePanel";
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { Category, Guide } from "../data/types";
@@ -43,6 +44,7 @@ function GuideBrowser({ guides }: { guides: Guide[] }) {
 
   return (
     <>
+      <ContinuePanel guides={guides} />
       <div className="mt-8 space-y-4">
         <div>
           <label htmlFor="guide-search" className="sr-only">
@@ -98,7 +100,7 @@ function GuideBrowser({ guides }: { guides: Guide[] }) {
 
 export function HomePage() {
   useDocumentTitle("Tinker — Repair guides, in 3D");
-  const [state, retry] = useAsync(loadGuides, peekGuides())
+  const [state, retry] = useAsync(loadGuides, peekGuides());
 
   return (
     <main

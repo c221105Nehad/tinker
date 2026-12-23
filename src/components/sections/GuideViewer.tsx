@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useViewer } from "../../stores/viewerStore";
 import type { Guide } from "../../data/types";
@@ -8,21 +8,35 @@ import { StepControls } from "../ui/StepControls";
 import { ToolList } from "../ui/ToolList";
 import { PartsList } from "../ui/PartsList";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
+import { SaveBar } from "../ui/SaveBar";
 import { ViewerSkeleton } from "../ui/ViewerSkeleton";
 import { ViewToggle } from "../ui/ViewToggle";
 import { LazyModelViewer } from "../../lib/lazyViewer";
+import { useSaveProgress } from "../../userdata/useSaveProgress";
 
-export function GuideViewer({ guide: requested }: { guide: Guide }) {
+type Props = {
+  guide: Guide;
+  // The step to open on, counting from 0. Used once, when the guide first appears.
+  startStep?: number;
+};
+
+export function GuideViewer({ guide: requested, startStep = 0 }: Props) {
   const guide = useViewer((s) => s.guide);
   const currentStep = useViewer((s) => s.currentStep);
   const setGuide = useViewer((s) => s.setGuide);
+  const goToStep = useViewer((s) => s.goToStep);
   const nextStep = useViewer((s) => s.nextStep);
   const prevStep = useViewer((s) => s.prevStep);
   const view3d = useViewer((s) => s.view3d);
 
+  // Captured once: later changes (such as our own saving) must not move the visitor
+  const [openedAt] = useState(() =>
+    Math.max(0, Math.min(startStep, requested.steps.length - 1)),
+  );
+
   useEffect(() => {
-    setGuide(requested);
-  }, [requested, setGuide]);
+    setGuide(requested, openedAt);
+  }, [requested, openedAt, setGuide]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -37,22 +51,28 @@ export function GuideViewer({ guide: requested }: { guide: Guide }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [nextStep, prevStep]);
 
+  // Until the store holds THIS guide, currentStep still belongs to the previous one
+  const ready = guide !== null && guide.id === requested.id;
+  useSaveProgress(requested.id, ready ? currentStep + 1 : null);
+
   // Wait until the store holds the guide the URL asked for, so nothing flashes stale content
   if (!guide || guide.id !== requested.id) {
     return <main id="main" tabIndex={-1} className="focus:outline-none" />;
   }
   const step = guide.steps[currentStep];
   const viewerAlt = `Step ${currentStep + 1}: ${step.title}`;
+  const resumedAt =
+    openedAt > 0 && currentStep === openedAt ? openedAt + 1 : null;
 
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[240px_1fr_280px]">
       <div className="lg:sticky lg:top-6 lg:self-start">
-        <h2
+        <p
           aria-hidden="true"
           className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink/60"
         >
           Steps
-        </h2>
+        </p>
         <StepList />
       </div>
 
@@ -73,6 +93,11 @@ export function GuideViewer({ guide: requested }: { guide: Guide }) {
             <span className="text-sm text-ink/60">{guide.timeEstimate}</span>
           </div>
           <h1 className="text-2xl font-semibold sm:text-3xl">{guide.title}</h1>
+          <SaveBar
+            guideId={guide.id}
+            resumedAt={resumedAt}
+            onStartOver={() => goToStep(0)}
+          />
         </header>
 
         <div className="relative">
